@@ -44,7 +44,12 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(_app());
-    await tester.tap(find.text('الأطباء'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('الأطباء'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('الأطباء'), findsWidgets);

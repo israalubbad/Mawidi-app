@@ -15,5 +15,5 @@ jobs:
       - run: flutter pub get
       # firebase_options.dart is made per developer and is not in git,
       # so CI checks the clinic and admin code, which does not need it.
-      - run: flutter analyze lib/clinic lib/admin
+      - run: flutter analyze lib/clinic lib/admin lib/shared
       - run: flutter test
