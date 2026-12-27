@@ -51,6 +51,12 @@ ThemeData _theme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        // Keep the same teal when pressed, focused or disabled.
+        backgroundColor: _teal,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: _teal,
+        disabledForegroundColor: Colors.white,
+        overlayColor: Colors.transparent,
         minimumSize: const Size(0, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
