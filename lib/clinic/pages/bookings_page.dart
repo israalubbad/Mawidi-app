@@ -6,6 +6,7 @@ import '../clinic_data.dart';
 import '../widgets/booking_tile.dart';
 
 /// All bookings of this clinic, split into upcoming, past, and cancelled.
+/// The list can be searched by patient name and filtered by doctor.
 class BookingsPage extends StatefulWidget {
   const BookingsPage({super.key});
 
@@ -15,6 +16,8 @@ class BookingsPage extends StatefulWidget {
 
 class _BookingsPageState extends State<BookingsPage> {
   String _filter = 'upcoming';
+  String _query = '';
+  String? _doctorId;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,7 @@ class _BookingsPageState extends State<BookingsPage> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final docs = snapshot.data!.docs.toList();
+        final all = snapshot.data!.docs.toList();
         final now = DateTime.now();
         DateTime startOf(QueryDocumentSnapshot<Map<String, dynamic>> d) =>
             (d.data()['start'] as Timestamp).toDate();
@@ -37,13 +40,26 @@ class _BookingsPageState extends State<BookingsPage> {
           return startOf(d).add(Duration(minutes: minutes)).isBefore(now);
         }
 
-        final shown = docs.where((d) {
-          final cancelled = d.data()['status'] == 'cancelled';
-          return switch (_filter) {
+        // Doctors that appear in this clinic's bookings, for the filter.
+        final doctors = <String, String>{
+          for (final d in all)
+            d.data()['doctorId'] as String? ?? '':
+                d.data()['doctorName'] as String? ?? '',
+        };
+        final query = _query.trim().toLowerCase();
+
+        final shown = all.where((d) {
+          final data = d.data();
+          final cancelled = data['status'] == 'cancelled';
+          final stateOk = switch (_filter) {
             'cancelled' => cancelled,
             'past' => !cancelled && ended(d),
             _ => !cancelled && !ended(d),
           };
+          final nameOk = query.isEmpty ||
+              ((data['patientName'] as String?) ?? '').toLowerCase().contains(query);
+          final doctorOk = _doctorId == null || data['doctorId'] == _doctorId;
+          return stateOk && nameOk && doctorOk;
         }).toList()
           ..sort((a, b) => _filter == 'past'
               ? startOf(b).compareTo(startOf(a))
@@ -65,6 +81,40 @@ class _BookingsPageState extends State<BookingsPage> {
               ],
               selected: {_filter},
               onSelectionChanged: (s) => setState(() => _filter = s.first),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'ابحثي باسم المريض',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 220,
+                  child: DropdownButtonFormField<String?>(
+                    initialValue: _doctorId,
+                    decoration: const InputDecoration(labelText: 'الدكتور'),
+                    items: [
+                      const DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('كل الأطباء'),
+                      ),
+                      for (final e in doctors.entries)
+                        DropdownMenuItem<String?>(
+                          value: e.key,
+                          child: Text(e.value, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _doctorId = v),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             if (shown.isEmpty)
