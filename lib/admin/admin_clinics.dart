@@ -1,46 +1,43 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-/// Admin area: list all clinics and approve or block them.
-class AdminPage extends StatelessWidget {
-  const AdminPage({super.key});
+import 'admin_widgets.dart';
+
+/// Users page: every clinic, with approve and block buttons.
+class AdminClinics extends StatelessWidget {
+  const AdminClinics({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('لوحة الإدارة'),
-        actions: [
-          IconButton(
-            tooltip: 'تسجيل خروج',
-            icon: const Icon(Icons.logout),
-            onPressed: () => FirebaseAuth.instance.signOut(),
-          ),
-        ],
-      ),
-      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: FirebaseFirestore.instance.collection('clinics').snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const Center(child: Text('ما قدرنا نجيب العيادات'));
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final docs = snapshot.data!.docs;
-          if (docs.isEmpty) {
-            return const Center(child: Text('ما في عيادات بعد'));
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(20),
-            itemCount: docs.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, i) =>
-                _ClinicTile(id: docs[i].id, data: docs[i].data()),
-          );
-        },
-      ),
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: allClinics(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Center(child: Text('ما قدرنا نجيب العيادات'));
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final docs = snapshot.data!.docs;
+        if (docs.isEmpty) {
+          return const Center(child: Text('ما في عيادات بعد'));
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(24),
+          itemCount: docs.length + 1,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, i) {
+            if (i == 0) {
+              return Text(
+                'المستخدمين (${docs.length})',
+                style: Theme.of(context).textTheme.headlineSmall,
+              );
+            }
+            final doc = docs[i - 1];
+            return _ClinicTile(id: doc.id, data: doc.data());
+          },
+        );
+      },
     );
   }
 }

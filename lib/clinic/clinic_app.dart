@@ -1,9 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+﻿import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../admin/admin_page.dart';
+import '../admin/admin_shell.dart';
 import 'clinic_auth_page.dart';
 import 'clinic_shell.dart';
 import 'pending_approval_page.dart';
@@ -14,7 +14,7 @@ class ClinicApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'موعدي للعيادات',
+      title: 'Ù…ÙˆØ¹Ø¯ÙŠ Ù„Ù„Ø¹ÙŠØ§Ø¯Ø§Øª',
       debugShowCheckedModeBanner: false,
       theme: _theme(),
       builder: (context, child) => Directionality(
@@ -114,7 +114,7 @@ class _RoleGate extends StatelessWidget {
           );
         }
         return snapshot.data!.exists
-            ? const AdminPage()
+            ? const AdminShell()
             : _ApprovalGate(uid: uid);
       },
     );
@@ -173,3 +173,4 @@ class _AuthGate extends StatelessWidget {
     );
   }
 }
+
