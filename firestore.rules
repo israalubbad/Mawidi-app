@@ -36,8 +36,8 @@ service cloud.firestore {
       // A new clinic is created as "pending". Only an admin (Firebase console
       // or Admin SDK, which skips these rules) can change "status" to "approved".
       allow create: if isClinic(uid) && (pendingSignup(request.resource.data) || validClinic(request.resource.data));
+      // Clinics edit their own details. Their status is still set only by admins.
       allow update: if isClinic(uid) && validClinic(request.resource.data)
-        && (resource == null || request.resource.data.kind == resource.data.kind)
         && request.resource.data.get('status', null) == resource.data.get('status', null);
       function pendingSignup(c) {
         return c.keys().hasOnly(['email', 'status', 'createdAt'])
@@ -45,12 +45,12 @@ service cloud.firestore {
           && c.email is string;
       }
       function validClinic(c) {
-        return c.keys().hasOnly(['kind', 'name', 'area', 'address', 'phone', 'photo', 'departments', 'email', 'status', 'createdAt'])
+        return c.keys().hasOnly(['kind', 'name', 'area', 'address', 'phone', 'photo', 'hours', 'departments', 'email', 'status', 'createdAt'])
           && photo(c.photo)
           && c.kind in ['group', 'solo']
           && text(c.name, 100) && text(c.area, 100) && text(c.address, 200)
           && c.phone.matches('05[0-9]{8}')
-          && c.departments is list && c.departments.size() <= 50;
+          && (!('hours' in c.keys()) || c.hours is map);
       }
     }
 
