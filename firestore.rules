@@ -57,7 +57,9 @@ service cloud.firestore {
     // Department catalog: only admins add or change departments. Clinics read them.
     match /departments/{id} {
       allow read: if signedIn();
-      allow create, update, delete: if isAdmin() && validDepartment(request.resource.data);
+      allow create, update: if isAdmin() && validDepartment(request.resource.data);
+      // Delete has no new data, so it must not run the field check above.
+      allow delete: if isAdmin();
       function validDepartment(d) {
         return d.keys().hasOnly(['name', 'icon']) && text(d.name, 60)
           && d.icon is string && d.icon.size() <= 20;
