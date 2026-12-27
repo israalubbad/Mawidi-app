@@ -24,20 +24,44 @@ class AdminClinics extends StatelessWidget {
         }
         return ListView.separated(
           padding: const EdgeInsets.all(24),
-          itemCount: docs.length + 1,
+          itemCount: docs.length + 2,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
             if (i == 0) {
               return Text(
-                'المستخدمين (${docs.length})',
+                'العيادات (${docs.length})',
                 style: Theme.of(context).textTheme.headlineSmall,
               );
+            }
+            if (i == docs.length + 1) {
+              return const _UsersSection();
             }
             final doc = docs[i - 1];
             return _ClinicTile(id: doc.id, data: doc.data());
           },
         );
       },
+    );
+  }
+}
+
+/// Placeholder for patients (the app's users). Patient accounts are anonymous,
+/// so their names and sign-in log need to be saved first.
+class _UsersSection extends StatelessWidget {
+  const _UsersSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Card(
+        child: ListTile(
+          leading: const Icon(Icons.people_alt_outlined),
+          title: Text('المستخدمين', style: theme.textTheme.titleMedium),
+          subtitle: const Text('قريباً: عدد المرضى وأسماؤهم وسجل الدخول'),
+        ),
+      ),
     );
   }
 }

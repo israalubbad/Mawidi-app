@@ -15,7 +15,7 @@ class AdminShell extends StatelessWidget {
     return AppShell(
       destinations: const [
         ShellDestination('الرئيسية', Icons.dashboard_outlined),
-        ShellDestination('المستخدمين', Icons.people_alt_outlined),
+        ShellDestination('العيادات', Icons.apartment_outlined),
         ShellDestination('الإعدادات', Icons.settings_outlined),
       ],
       pages: const [
