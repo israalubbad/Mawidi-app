@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../../shared/department_icons.dart';
 import 'doctor_hours.dart';
 
 /// Dialog to add a doctor: name, department, fee, slot length, and weekly hours.
@@ -9,9 +10,10 @@ Future<Map<String, dynamic>?> showDoctorDialog(
   BuildContext context,
   String clinicId,
 ) async {
+  // Departments come from the admin catalog, shared by all clinics.
   final departments = await FirebaseFirestore.instance
       .collection('departments')
-      .where('clinicId', isEqualTo: clinicId)
+      .orderBy('name')
       .get();
   if (!context.mounted) return null;
   return showDialog<Map<String, dynamic>>(
@@ -20,7 +22,7 @@ Future<Map<String, dynamic>?> showDoctorDialog(
       clinicId: clinicId,
       departments: [
         for (final d in departments.docs)
-          (d.id, d.data()['name'] as String? ?? ''),
+          (d.id, d.data()['name'] as String? ?? '', d.data()['icon'] as String?),
       ],
     ),
   );
@@ -30,7 +32,7 @@ class _DoctorDialog extends StatefulWidget {
   const _DoctorDialog({required this.clinicId, required this.departments});
 
   final String clinicId;
-  final List<(String, String)> departments;
+  final List<(String, String, String?)> departments;
 
   @override
   State<_DoctorDialog> createState() => _DoctorDialogState();
@@ -99,8 +101,17 @@ class _DoctorDialogState extends State<_DoctorDialog> {
                 initialValue: _departmentId,
                 decoration: const InputDecoration(labelText: 'القسم'),
                 items: [
-                  for (final (id, name) in widget.departments)
-                    DropdownMenuItem(value: id, child: Text(name)),
+                  for (final (id, name, icon) in widget.departments)
+                    DropdownMenuItem(
+                      value: id,
+                      child: Row(
+                        children: [
+                          Icon(departmentIcon(icon), size: 18),
+                          const SizedBox(width: 8),
+                          Text(name),
+                        ],
+                      ),
+                    ),
                 ],
                 onChanged: (v) => setState(() => _departmentId = v),
               ),

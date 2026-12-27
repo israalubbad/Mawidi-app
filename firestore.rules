@@ -54,16 +54,13 @@ service cloud.firestore {
       }
     }
 
-    // Departments belong to one clinic. Only that clinic can change them.
+    // Department catalog: only admins add or change departments. Clinics read them.
     match /departments/{id} {
       allow read: if signedIn();
-      allow create: if isClinic(request.resource.data.clinicId) && validDepartment(request.resource.data);
-      allow update: if isClinic(resource.data.clinicId)
-        && request.resource.data.clinicId == resource.data.clinicId
-        && validDepartment(request.resource.data);
-      allow delete: if isClinic(resource.data.clinicId);
+      allow create, update, delete: if isAdmin() && validDepartment(request.resource.data);
       function validDepartment(d) {
-        return d.keys().hasOnly(['clinicId', 'name']) && text(d.name, 60);
+        return d.keys().hasOnly(['name', 'icon']) && text(d.name, 60)
+          && d.icon is string && d.icon.size() <= 20;
       }
     }
 
