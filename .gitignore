@@ -57,3 +57,6 @@ firestore-debug.log
 ui-debug.log
 
 firebase.json
+
+# Local settings: never commit real values
+.env
