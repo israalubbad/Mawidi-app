@@ -1,0 +1,19 @@
+﻿name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      # firebase_options.dart is made per developer and is not in git,
+      # so CI checks the clinic and admin code, which does not need it.
+      - run: flutter analyze lib/clinic lib/admin
+      - run: flutter test
