@@ -1,9 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'clinic_auth_page.dart';
 import 'clinic_shell.dart';
+import 'pending_approval_page.dart';
 
 class ClinicApp extends StatelessWidget {
   const ClinicApp({super.key});
@@ -69,11 +71,54 @@ ThemeData _theme() {
         borderSide: const BorderSide(color: _line),
       ),
     ),
-    navigationBarTheme: const NavigationBarThemeData(
+    // Side rail (wide screens) and bottom bar (phones): the selected tab
+    // keeps its teal look, and pressing does not change the background.
+    navigationRailTheme: NavigationRailThemeData(
       backgroundColor: Colors.white,
-      indicatorColor: Color(0xFFD9F5F1),
+      indicatorColor: const Color(0xFFD9F5F1),
+      selectedIconTheme: const IconThemeData(color: _teal),
+      selectedLabelTextStyle: const TextStyle(
+        color: _teal,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: const Color(0xFFD9F5F1),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      iconTheme: const WidgetStatePropertyAll(IconThemeData(color: _teal)),
     ),
   );
+}
+
+/// Shows the clinic shell only after an admin has approved the clinic.
+/// Until then, the clinic sees the waiting page.
+class _ApprovalGate extends StatelessWidget {
+  const _ApprovalGate({required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('clinics')
+          .doc(uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return const PendingApprovalPage();
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final status = snapshot.data!.data()?['status'];
+        return status == 'approved'
+            ? const ClinicShell()
+            : const PendingApprovalPage();
+      },
+    );
+  }
 }
 
 /// Switches between the login page and the clinic shell based on sign-in state.
@@ -90,9 +135,10 @@ class _AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return snapshot.data == null
+        final user = snapshot.data;
+        return user == null
             ? const ClinicAuthPage()
-            : const ClinicShell();
+            : _ApprovalGate(uid: user.uid);
       },
     );
   }

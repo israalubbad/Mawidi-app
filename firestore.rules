@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A clinic can create its own record, only as "pending".
+    // It can read its own record. It cannot change its status,
+    // so only an admin (in the Firebase console) can approve it.
+    match /clinics/{clinicId} {
+      allow create: if request.auth != null
+        && request.auth.uid == clinicId
+        && request.resource.data.status == 'pending';
+      allow read: if request.auth != null && request.auth.uid == clinicId;
+      allow update, delete: if false;
+    }
+
+    // Everything else is closed until its feature is built.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

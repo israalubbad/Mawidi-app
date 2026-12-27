@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -33,10 +34,19 @@ class _ClinicAuthPageState extends State<ClinicAuthPage> {
       final email = _email.text.trim();
       final password = _password.text;
       if (_signUp) {
-        await auth.createUserWithEmailAndPassword(
+        final cred = await auth.createUserWithEmailAndPassword(
           email: email,
           password: password,
         );
+        // New clinics wait for admin approval before they can use the shell.
+        await FirebaseFirestore.instance
+            .collection('clinics')
+            .doc(cred.user!.uid)
+            .set({
+              'email': email,
+              'status': 'pending',
+              'createdAt': FieldValue.serverTimestamp(),
+            });
       } else {
         await auth.signInWithEmailAndPassword(
           email: email,
