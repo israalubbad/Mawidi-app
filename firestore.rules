@@ -1,21 +1,102 @@
 rules_version = '2';
-
 service cloud.firestore {
-  match /databases/{database}/documents {
-    // A clinic can create its own record, only as "pending".
-    // It can read its own record. It cannot change its status,
-    // so only an admin (in the Firebase console) can approve it.
-    match /clinics/{clinicId} {
-      allow create: if request.auth != null
-        && request.auth.uid == clinicId
-        && request.resource.data.status == 'pending';
-      allow read: if request.auth != null && request.auth.uid == clinicId;
-      allow update, delete: if false;
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    // Clinics register with an email; patients are anonymous.
+    function isClinic(uid) {
+      return signedIn() && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    // Photos may only come from the project's own Cloudinary account.
+    function photo(v) {
+      return v is string && v.size() <= 500
+        && (v == '' || v.matches('https://res[.]cloudinary[.]com/dmvzcwm3g/image/upload/.*'));
+    }
+    function busyPath(doctorId, start) {
+      return /databases/$(db)/documents/busy/$(doctorId + '_' + string(start.toMillis()));
     }
 
-    // Everything else is closed until its feature is built.
-    match /{document=**} {
-      allow read, write: if false;
+    match /clinics/{uid} {
+      allow read: if signedIn();
+      // A new clinic is created as "pending". Only an admin (Firebase console
+      // or Admin SDK, which skips these rules) can change "status" to "approved".
+      allow create: if isClinic(uid) && (pendingSignup(request.resource.data) || validClinic(request.resource.data));
+      allow update: if isClinic(uid) && validClinic(request.resource.data)
+        && (resource == null || request.resource.data.kind == resource.data.kind)
+        && request.resource.data.get('status', null) == resource.data.get('status', null);
+      function pendingSignup(c) {
+        return c.keys().hasOnly(['email', 'status', 'createdAt'])
+          && c.status == 'pending'
+          && c.email is string;
+      }
+      function validClinic(c) {
+        return c.keys().hasOnly(['kind', 'name', 'area', 'address', 'phone', 'photo', 'departments', 'email', 'status', 'createdAt'])
+          && photo(c.photo)
+          && c.kind in ['group', 'solo']
+          && text(c.name, 100) && text(c.area, 100) && text(c.address, 200)
+          && c.phone.matches('05[0-9]{8}')
+          && c.departments is list && c.departments.size() <= 50;
+      }
+    }
+
+    match /doctors/{id} {
+      allow read: if signedIn();
+      allow create: if isClinic(request.resource.data.clinicId) && validDoctor(request.resource.data);
+      allow update: if isClinic(resource.data.clinicId)
+        && request.resource.data.clinicId == resource.data.clinicId
+        && validDoctor(request.resource.data);
+      allow delete: if isClinic(resource.data.clinicId);
+      function validDoctor(d) {
+        return d.keys().hasOnly(['clinicId', 'departmentId', 'name', 'about', 'photo', 'price', 'slotMinutes', 'hours'])
+          && photo(d.photo)
+          && text(d.name, 100) && text(d.departmentId, 100)
+          && d.about is string && d.about.size() <= 1000
+          && d.price is int && d.price >= 0
+          && d.slotMinutes is int && d.slotMinutes >= 5 && d.slotMinutes <= 240
+          && d.hours is map;
+      }
+    }
+
+    // Patient names and phones: only the patient who booked and the clinic.
+    match /bookings/{id} {
+      allow read: if signedIn()
+        && (resource.data.patientUid == request.auth.uid || isClinic(resource.data.clinicId));
+      allow create: if signedIn() && validBooking(request.resource.data);
+      allow update: if isClinic(resource.data.clinicId)
+        && resource.data.status == 'confirmed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'cancelled';
+      function validBooking(b) {
+        let d = get(/databases/$(db)/documents/doctors/$(b.doctorId)).data;
+        return b.keys().hasOnly(['patientUid', 'code', 'clinicId', 'doctorId', 'doctorName',
+            'clinicName', 'address', 'price', 'start', 'minutes', 'patientName', 'phone', 'status'])
+          && b.patientUid == request.auth.uid
+          && b.status == 'confirmed'
+          && b.start > request.time
+          && b.clinicId == d.clinicId && b.doctorName == d.name
+          && b.price == d.price && b.minutes == d.slotMinutes
+          && text(b.patientName, 100) && b.phone.matches('05[0-9]{8}')
+          && text(b.code, 20) && text(b.clinicName, 100) && text(b.address, 200)
+          && !exists(busyPath(b.doctorId, b.start))
+          && getAfter(busyPath(b.doctorId, b.start)).data.bookingId == id;
+      }
+    }
+
+    match /busy/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && matchesBooking(request.resource.data);
+      allow delete: if isClinic(resource.data.clinicId)
+        && getAfter(/databases/$(db)/documents/bookings/$(resource.data.bookingId)).data.status == 'cancelled';
+      function matchesBooking(x) {
+        let b = getAfter(/databases/$(db)/documents/bookings/$(x.bookingId)).data;
+        return x.keys().hasOnly(['bookingId', 'clinicId', 'doctorId', 'start', 'minutes'])
+          && id == x.doctorId + '_' + string(x.start.toMillis())
+          && !exists(/databases/$(db)/documents/bookings/$(x.bookingId))
+          && b.patientUid == request.auth.uid
+          && b.doctorId == x.doctorId && b.clinicId == x.clinicId
+          && b.start == x.start && b.minutes == x.minutes;
+      }
     }
   }
 }
