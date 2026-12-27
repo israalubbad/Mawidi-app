@@ -2,14 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/department_icons.dart';
+import '../widgets/doctor_photo_picker.dart';
 import 'doctor_hours.dart';
 
-/// Dialog to add a doctor: name, department, fee, slot length, and weekly hours.
-/// Returns the new doctor's fields, or null when cancelled.
+/// Dialog to add or edit a doctor: photo, name, department, fee, slot length, and hours.
+/// [existing] is the doctor's current data when editing. Returns the form data, or null.
 Future<Map<String, dynamic>?> showDoctorDialog(
   BuildContext context,
-  String clinicId,
-) async {
+  String clinicId, {
+  Map<String, dynamic>? existing,
+}) async {
   // Departments come from the admin catalog, shared by all clinics.
   final departments = await FirebaseFirestore.instance
       .collection('departments')
@@ -20,6 +22,7 @@ Future<Map<String, dynamic>?> showDoctorDialog(
     context: context,
     builder: (context) => _DoctorDialog(
       clinicId: clinicId,
+      existing: existing,
       departments: [
         for (final d in departments.docs)
           (d.id, d.data()['name'] as String? ?? '', d.data()['icon'] as String?),
@@ -29,9 +32,14 @@ Future<Map<String, dynamic>?> showDoctorDialog(
 }
 
 class _DoctorDialog extends StatefulWidget {
-  const _DoctorDialog({required this.clinicId, required this.departments});
+  const _DoctorDialog({
+    required this.clinicId,
+    required this.departments,
+    this.existing,
+  });
 
   final String clinicId;
+  final Map<String, dynamic>? existing;
   final List<(String, String, String?)> departments;
 
   @override
@@ -39,11 +47,19 @@ class _DoctorDialog extends StatefulWidget {
 }
 
 class _DoctorDialogState extends State<_DoctorDialog> {
-  final _name = TextEditingController();
-  final _price = TextEditingController(text: '0');
-  final _slot = TextEditingController(text: '30');
-  String? _departmentId;
-  Map<String, String> _hours = {};
+  late final _name = TextEditingController(text: widget.existing?['name'] as String?);
+  late final _price = TextEditingController(
+    text: '${widget.existing?['price'] ?? 0}',
+  );
+  late final _slot = TextEditingController(
+    text: '${widget.existing?['slotMinutes'] ?? 30}',
+  );
+  late String? _departmentId = widget.existing?['departmentId'] as String?;
+  late String _photo = widget.existing?['photo'] as String? ?? '';
+  late Map<String, String> _hours = {
+    for (final e in (widget.existing?['hours'] as Map? ?? {}).entries)
+      '${e.key}': '${e.value}',
+  };
   String? _error;
 
   @override
@@ -65,15 +81,15 @@ class _DoctorDialogState extends State<_DoctorDialog> {
       return _fail('مدة الموعد بين 5 و 240 دقيقة');
     }
     if (_hours.isEmpty) return _fail('حددي يوم دوام واحد على الأقل');
-    if (!_hours.values.every(isValidRange)) {
-      return _fail('الدوام لازم يكون بهالشكل 09:00-13:00');
+    if (!_hours.values.every(isOrderedRange)) {
+      return _fail('وقت النهاية لازم يكون بعد وقت البداية');
     }
     Navigator.pop(context, {
       'clinicId': widget.clinicId,
       'departmentId': _departmentId,
       'name': name,
-      'about': '',
-      'photo': '',
+      'about': widget.existing?['about'] as String? ?? '',
+      'photo': _photo,
       'price': price,
       'slotMinutes': slot,
       'hours': _hours,
@@ -84,14 +100,21 @@ class _DoctorDialogState extends State<_DoctorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final editing = widget.existing != null;
     return AlertDialog(
-      title: const Text('طبيب جديد'),
+      backgroundColor: Colors.white,
+      title: Text(editing ? 'تعديل الطبيب' : 'طبيب جديد'),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              DoctorPhotoPicker(
+                photo: _photo,
+                onChanged: (url) => setState(() => _photo = url),
+              ),
+              const SizedBox(height: 16),
               TextField(
                 controller: _name,
                 decoration: const InputDecoration(labelText: 'اسم الطبيب'),
@@ -106,7 +129,7 @@ class _DoctorDialogState extends State<_DoctorDialog> {
                       value: id,
                       child: Row(
                         children: [
-                          Icon(departmentIcon(icon), size: 18),
+                          DeptIcon(icon, size: 18),
                           const SizedBox(width: 8),
                           Text(name),
                         ],
@@ -145,6 +168,7 @@ class _DoctorDialogState extends State<_DoctorDialog> {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
+              const SizedBox(height: 4),
               HoursEditor(
                 hours: _hours,
                 onChanged: (h) => _hours = h,

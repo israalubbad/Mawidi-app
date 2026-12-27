@@ -33,7 +33,8 @@ class Cloudinary {
 
     final response = await http.Response.fromStream(await request.send());
     if (response.statusCode != 200) {
-      throw Exception('Upload failed (${response.statusCode})');
+      // Cloudinary explains the failure in the body, for example a missing preset.
+      throw Exception('Cloudinary ${response.statusCode}: ${response.body}');
     }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     return body['secure_url'] as String;

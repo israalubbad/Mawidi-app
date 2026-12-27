@@ -2,21 +2,57 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../clinic_data.dart';
+import '../widgets/doctor_card.dart';
 import 'doctor_dialog.dart';
 
-/// Lists this clinic's doctors, with their department and fee, and lets it add or delete them.
-class DoctorsPage extends StatelessWidget {
+/// Lists this clinic's doctors. Add, edit, and delete happen here.
+class DoctorsPage extends StatefulWidget {
   const DoctorsPage({super.key});
+
+  @override
+  State<DoctorsPage> createState() => _DoctorsPageState();
+}
+
+class _DoctorsPageState extends State<DoctorsPage> {
+  /// Department names by id, so each card can show its department.
+  final Map<String, String> _departmentNames = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDepartments();
+  }
+
+  Future<void> _loadDepartments() async {
+    final snap = await FirebaseFirestore.instance.collection('departments').get();
+    if (!mounted) return;
+    setState(() {
+      for (final d in snap.docs) {
+        _departmentNames[d.id] = d.data()['name'] as String? ?? '';
+      }
+    });
+  }
+
+  Future<void> _save(
+    String uid, [
+    QueryDocumentSnapshot<Map<String, dynamic>>? doc,
+  ]) async {
+    final data = await showDoctorDialog(context, uid, existing: doc?.data());
+    if (data == null) return;
+    if (doc == null) {
+      await FirebaseFirestore.instance.collection('doctors').add(data);
+    } else {
+      await doc.reference.update(data);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser!.uid;
     return Scaffold(
-      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: FirebaseFirestore.instance
-            .collection('doctors')
-            .where('clinicId', isEqualTo: uid)
-            .snapshots(),
+      body: StreamBuilder<DocSnapshots>(
+        stream: clinicDoctors(uid),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(child: Text('ما قدرنا نجيب الأطباء'));
@@ -31,22 +67,18 @@ class DoctorsPage extends StatelessWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(24),
             itemCount: docs.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, i) {
               final d = docs[i].data();
-              return Card(
-                child: ListTile(
-                  leading: const Icon(Icons.medical_services_outlined),
-                  title: Text(d['name'] as String? ?? ''),
-                  subtitle: Text(
-                    'السعر ${d['price']} · موعد كل ${d['slotMinutes']} دقيقة',
-                  ),
-                  trailing: IconButton(
-                    tooltip: 'حذف الطبيب',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => docs[i].reference.delete(),
-                  ),
-                ),
+              return DoctorCard(
+                name: d['name'] as String? ?? '',
+                departmentName:
+                    _departmentNames[d['departmentId']] ?? 'بدون قسم',
+                photo: d['photo'] as String? ?? '',
+                price: d['price'] as int? ?? 0,
+                slotMinutes: d['slotMinutes'] as int? ?? 30,
+                onEdit: () => _save(uid, docs[i]),
+                onDelete: () => docs[i].reference.delete(),
               );
             },
           );
@@ -55,11 +87,7 @@ class DoctorsPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: const Text('طبيب جديد'),
-        onPressed: () async {
-          final doctor = await showDoctorDialog(context, uid);
-          if (doctor == null) return;
-          await FirebaseFirestore.instance.collection('doctors').add(doctor);
-        },
+        onPressed: () => _save(uid),
       ),
     );
   }
