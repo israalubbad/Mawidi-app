@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../shared/stat_card.dart';
 import 'admin_widgets.dart';
 
 /// Home page of the admin panel: counts and a status chart.
