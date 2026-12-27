@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../admin/admin_page.dart';
 import 'clinic_auth_page.dart';
 import 'clinic_shell.dart';
 import 'pending_approval_page.dart';
@@ -91,6 +92,35 @@ ThemeData _theme() {
   );
 }
 
+/// Admins (accounts with a document in "admins") get the admin area.
+/// Everyone else goes to the clinic approval gate.
+class _RoleGate extends StatelessWidget {
+  const _RoleGate({required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('admins')
+          .doc(uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return _ApprovalGate(uid: uid);
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return snapshot.data!.exists
+            ? const AdminPage()
+            : _ApprovalGate(uid: uid);
+      },
+    );
+  }
+}
+
 /// Shows the clinic shell only after an admin has approved the clinic.
 /// Until then, the clinic sees the waiting page.
 class _ApprovalGate extends StatelessWidget {
@@ -138,7 +168,7 @@ class _AuthGate extends StatelessWidget {
         final user = snapshot.data;
         return user == null
             ? const ClinicAuthPage()
-            : _ApprovalGate(uid: user.uid);
+            : _RoleGate(uid: user.uid);
       },
     );
   }

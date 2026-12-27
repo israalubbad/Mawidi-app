@@ -16,9 +16,23 @@ service cloud.firestore {
     function busyPath(doctorId, start) {
       return /databases/$(db)/documents/busy/$(doctorId + '_' + string(start.toMillis()));
     }
+    // An admin is any account that has a document in the "admins" collection.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admin accounts are created by hand in the console. Clients can only read their own.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
 
     match /clinics/{uid} {
       allow read: if signedIn();
+      // Admins approve or block a clinic: they may change only "status".
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'approved', 'blocked'];
       // A new clinic is created as "pending". Only an admin (Firebase console
       // or Admin SDK, which skips these rules) can change "status" to "approved".
       allow create: if isClinic(uid) && (pendingSignup(request.resource.data) || validClinic(request.resource.data));
