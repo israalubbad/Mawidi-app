@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// A clean row for one doctor: photo, name, department, fee and slot, and actions.
@@ -34,7 +35,9 @@ class DoctorCard extends StatelessWidget {
             CircleAvatar(
               radius: 28,
               backgroundColor: const Color(0xFFD9F5F1),
-              backgroundImage: hasPhoto ? NetworkImage(photo) : null,
+              // Cached on the device, so the photo loads again without the network.
+              backgroundImage:
+                  hasPhoto ? CachedNetworkImageProvider(photo) : null,
               child: hasPhoto
                   ? null
                   : Icon(Icons.person_outline, color: theme.colorScheme.primary),

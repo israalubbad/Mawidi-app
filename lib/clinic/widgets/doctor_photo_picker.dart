@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
@@ -36,7 +37,9 @@ class _DoctorPhotoPickerState extends State<DoctorPhotoPicker> {
       if (file == null) return;
       setState(() => _busy = true);
       final bytes = await file.readAsBytes();
-      final url = await Cloudinary.upload(bytes, file.name);
+      // A stuck upload must not leave the button disabled forever.
+      final url = await Cloudinary.upload(bytes, file.name)
+          .timeout(const Duration(seconds: 30));
       widget.onChanged(url);
     } catch (e) {
       debugPrint('Photo pick/upload failed: $e');
@@ -59,7 +62,8 @@ class _DoctorPhotoPickerState extends State<DoctorPhotoPicker> {
         CircleAvatar(
           radius: 36,
           backgroundColor: const Color(0xFFD9F5F1),
-          backgroundImage: hasPhoto ? NetworkImage(widget.photo) : null,
+          backgroundImage:
+              hasPhoto ? CachedNetworkImageProvider(widget.photo) : null,
           child: hasPhoto
               ? null
               : Icon(Icons.person_outline, size: 36, color: theme.colorScheme.primary),
