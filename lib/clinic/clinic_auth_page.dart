@@ -84,6 +84,8 @@ class _ClinicAuthPageState extends State<ClinicAuthPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Image.asset('assets/logo.png', height: 96),
+                const SizedBox(height: 12),
                 Text(
                   _signUp ? 'إنشاء حساب عيادة' : 'تسجيل دخول العيادة',
                   style: theme.textTheme.headlineSmall,

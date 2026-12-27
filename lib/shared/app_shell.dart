@@ -55,6 +55,10 @@ class _AppShellState extends State<AppShell> {
                     label: Text(d.label),
                   ),
               ],
+              leading: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Image.asset('assets/logo.png', height: 56),
+              ),
               trailing: TextButton.icon(
                 onPressed: widget.onSignOut,
                 icon: const Icon(Icons.logout),
@@ -69,7 +73,15 @@ class _AppShellState extends State<AppShell> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.destinations[_index].label)),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Image.asset('assets/logo.png', height: 32),
+            const SizedBox(width: 12),
+            Text(widget.destinations[_index].label),
+          ],
+        ),
+      ),
       drawer: Drawer(
         child: SafeArea(
           child: ListTile(

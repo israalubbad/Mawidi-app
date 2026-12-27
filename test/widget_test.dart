@@ -1,12 +1,24 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:mawidi/clinic/clinic_shell.dart';
+import 'package:mawidi/shared/app_shell.dart';
 
-// Builds the shell without Firebase, so only the layout is checked.
-Widget _app() => const MaterialApp(
+// Builds the shared shell without Firebase, so only the layout is checked.
+Widget _app() => MaterialApp(
   builder: _rtl,
-  home: ClinicShell(),
+  home: AppShell(
+    destinations: const [
+      ShellDestination('الرئيسية', Icons.dashboard_outlined),
+      ShellDestination('الأقسام', Icons.apartment_outlined),
+      ShellDestination('الأطباء', Icons.medical_services_outlined),
+    ],
+    pages: const [
+      Center(child: Text('page one')),
+      Center(child: Text('page two')),
+      Center(child: Text('page three')),
+    ],
+    onSignOut: () {},
+  ),
 );
 
 Widget _rtl(BuildContext context, Widget? child) =>
@@ -52,7 +64,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('الأطباء'), findsWidgets);
+    expect(find.text('page three'), findsOneWidget);
     expect(find.byType(AppBar), findsOneWidget);
   });
 }
