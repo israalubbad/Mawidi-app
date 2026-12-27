@@ -1,12 +1,26 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../shared/default_departments.dart';
 import '../shared/department_icons.dart';
 import 'admin_department_dialog.dart';
 
 /// Admin catalog of departments. Clinics pick from this list when they add a doctor.
 class AdminDepartments extends StatelessWidget {
   const AdminDepartments({super.key});
+
+  /// Writes the starter list in one batch, so either all of it or none is saved.
+  Future<void> _seedDefaults() async {
+    final db = FirebaseFirestore.instance;
+    final batch = db.batch();
+    for (final dept in defaultDepartments) {
+      batch.set(db.collection('departments').doc(), {
+        'name': dept.name,
+        'icon': dept.icon,
+      });
+    }
+    await batch.commit();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +39,13 @@ class AdminDepartments extends StatelessWidget {
           }
           final docs = snapshot.data!.docs;
           if (docs.isEmpty) {
-            return const Center(child: Text('ما في أقسام بعد'));
+            return Center(
+              child: FilledButton.icon(
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('إضافة الأقسام الافتراضية'),
+                onPressed: () => _seedDefaults(),
+              ),
+            );
           }
           return ListView.separated(
             padding: const EdgeInsets.all(24),

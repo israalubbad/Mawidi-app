@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 /// Icons an admin can pick for a department. The key is saved in Firestore.
 const departmentIcons = <String, (IconData, String)>{
   'heart': (Icons.favorite_border, 'القلب'),
+  'internal': (Icons.monitor_heart_outlined, 'الباطنية'),
+  'tooth': (Icons.healing_outlined, 'الأسنان'),
   'brain': (Icons.psychology_outlined, 'الأعصاب'),
   'child': (Icons.child_care, 'الأطفال'),
   'eye': (Icons.visibility_outlined, 'العيون'),
