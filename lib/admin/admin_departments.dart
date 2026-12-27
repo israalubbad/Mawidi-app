@@ -57,10 +57,7 @@ class AdminDepartments extends StatelessWidget {
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: const Color(0xFFD9F5F1),
-                    child: Icon(
-                      departmentIcon(d['icon'] as String?),
-                      color: const Color(0xFF115E59),
-                    ),
+                    child: DeptIcon(d['icon'] as String?, size: 22),
                   ),
                   title: Text(d['name'] as String? ?? ''),
                   trailing: IconButton(

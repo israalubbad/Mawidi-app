@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mawidi/shared/app_shell.dart';
+import 'package:mawidi/shared/side_rail.dart';
 
 // Builds the shared shell without Firebase, so only the layout is checked.
 Widget _app() => MaterialApp(
@@ -34,7 +35,7 @@ void main() {
 
     await tester.pumpWidget(_app());
 
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(SideRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -46,7 +47,7 @@ void main() {
     await tester.pumpWidget(_app());
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(SideRail), findsNothing);
     expect(find.byType(DrawerButton), findsOneWidget);
   });
 

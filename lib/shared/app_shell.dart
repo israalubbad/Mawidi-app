@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'side_rail.dart';
+
 /// One tab in the side rail (wide screens) or the bottom bar (phones).
 class ShellDestination {
   const ShellDestination(this.label, this.icon);
@@ -44,26 +46,11 @@ class _AppShellState extends State<AppShell> {
       return Scaffold(
         body: Row(
           children: [
-            NavigationRail(
-              extended: true,
-              selectedIndex: _index,
-              onDestinationSelected: _select,
-              destinations: [
-                for (final d in widget.destinations)
-                  NavigationRailDestination(
-                    icon: Icon(d.icon),
-                    label: Text(d.label),
-                  ),
-              ],
-              leading: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Image.asset('assets/logo.png', height: 56),
-              ),
-              trailing: TextButton.icon(
-                onPressed: widget.onSignOut,
-                icon: const Icon(Icons.logout),
-                label: const Text('تسجيل خروج'),
-              ),
+            SideRail(
+              destinations: widget.destinations,
+              selected: _index,
+              onSelect: _select,
+              onSignOut: widget.onSignOut,
             ),
             const VerticalDivider(width: 1),
             Expanded(child: body),

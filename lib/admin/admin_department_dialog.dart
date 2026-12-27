@@ -65,7 +65,7 @@ class _DepartmentDialogState extends State<_DepartmentDialog> {
               children: [
                 for (final entry in departmentIcons.entries)
                   _IconTile(
-                    icon: entry.value.$1,
+                    iconKey: entry.key,
                     label: entry.value.$2,
                     selected: _icon == entry.key,
                     onTap: () => setState(() => _icon = entry.key),
@@ -92,13 +92,13 @@ class _DepartmentDialogState extends State<_DepartmentDialog> {
 
 class _IconTile extends StatelessWidget {
   const _IconTile({
-    required this.icon,
+    required this.iconKey,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
+  final String iconKey;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -121,7 +121,7 @@ class _IconTile extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, color: _teal),
+            DeptIcon(iconKey, size: 26),
             const SizedBox(height: 4),
             Text(label, style: const TextStyle(fontSize: 12)),
           ],
