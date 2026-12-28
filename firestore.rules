@@ -89,7 +89,9 @@ service cloud.firestore {
       allow read: if signedIn()
         && (resource.data.patientUid == request.auth.uid || isClinic(resource.data.clinicId));
       allow create: if signedIn() && validBooking(request.resource.data);
-      allow update: if isClinic(resource.data.clinicId)
+      // The clinic or the patient who booked may cancel, and nothing else.
+      allow update: if signedIn()
+        && (isClinic(resource.data.clinicId) || resource.data.patientUid == request.auth.uid)
         && resource.data.status == 'confirmed'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'cancelled';
@@ -112,8 +114,12 @@ service cloud.firestore {
     match /busy/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && matchesBooking(request.resource.data);
-      allow delete: if isClinic(resource.data.clinicId)
-        && getAfter(/databases/$(db)/documents/bookings/$(resource.data.bookingId)).data.status == 'cancelled';
+      // A slot is freed only together with cancelling its booking.
+      allow delete: if signedIn() && freedBy(getAfter(/databases/$(db)/documents/bookings/$(resource.data.bookingId)).data);
+      function freedBy(b) {
+        return b.status == 'cancelled'
+          && (isClinic(resource.data.clinicId) || b.patientUid == request.auth.uid);
+      }
       function matchesBooking(x) {
         let b = getAfter(/databases/$(db)/documents/bookings/$(x.bookingId)).data;
         return x.keys().hasOnly(['bookingId', 'clinicId', 'doctorId', 'start', 'minutes'])
