@@ -48,12 +48,9 @@ class _DoctorDialog extends StatefulWidget {
 
 class _DoctorDialogState extends State<_DoctorDialog> {
   late final _name = TextEditingController(text: widget.existing?['name'] as String?);
-  late final _price = TextEditingController(
-    text: '${widget.existing?['price'] ?? 0}',
-  );
-  late final _slot = TextEditingController(
-    text: '${widget.existing?['slotMinutes'] ?? 30}',
-  );
+  late final _about = TextEditingController(text: widget.existing?['about'] as String?);
+  late final _price = TextEditingController(text: '${widget.existing?['price'] ?? 0}');
+  late final _slot = TextEditingController(text: '${widget.existing?['slotMinutes'] ?? 30}');
   late String? _departmentId = widget.existing?['departmentId'] as String?;
   late String _photo = widget.existing?['photo'] as String? ?? '';
   late Map<String, String> _hours = {
@@ -65,6 +62,7 @@ class _DoctorDialogState extends State<_DoctorDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _about.dispose();
     _price.dispose();
     _slot.dispose();
     super.dispose();
@@ -88,7 +86,7 @@ class _DoctorDialogState extends State<_DoctorDialog> {
       'clinicId': widget.clinicId,
       'departmentId': _departmentId,
       'name': name,
-      'about': widget.existing?['about'] as String? ?? '',
+      'about': _about.text.trim(),
       'photo': _photo,
       'price': price,
       'slotMinutes': slot,
@@ -97,6 +95,22 @@ class _DoctorDialogState extends State<_DoctorDialog> {
   }
 
   void _fail(String message) => setState(() => _error = message);
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    TextInputType? type,
+    int lines = 1,
+    int? max,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: type,
+      maxLines: lines,
+      maxLength: max,
+      decoration: InputDecoration(labelText: label),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +129,7 @@ class _DoctorDialogState extends State<_DoctorDialog> {
                 onChanged: (url) => setState(() => _photo = url),
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: _name,
-                decoration: const InputDecoration(labelText: 'اسم الطبيب'),
-              ),
+              _field(_name, 'اسم الطبيب'),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _departmentId,
@@ -142,24 +153,16 @@ class _DoctorDialogState extends State<_DoctorDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _price,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'السعر'),
-                    ),
+                    child: _field(_price, 'السعر', type: TextInputType.number),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: TextField(
-                      controller: _slot,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'مدة الموعد (دقيقة)',
-                      ),
-                    ),
+                    child: _field(_slot, 'مدة الموعد (دقيقة)', type: TextInputType.number),
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              _field(_about, 'نبذة للمريض: الخبرة والشهادات (اختياري)', lines: 3, max: 1000),
               const SizedBox(height: 16),
               Align(
                 alignment: AlignmentDirectional.centerStart,
