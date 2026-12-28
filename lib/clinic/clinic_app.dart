@@ -1,9 +1,9 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../admin/admin_shell.dart';
+import '../shared/app_theme.dart';
 import 'clinic_auth_page.dart';
 import 'clinic_shell.dart';
 import 'pending_approval_page.dart';
@@ -14,9 +14,9 @@ class ClinicApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ù…ÙˆØ¹Ø¯ÙŠ Ù„Ù„Ø¹ÙŠØ§Ø¯Ø§Øª',
+      title: 'موعدي للعيادات',
       debugShowCheckedModeBanner: false,
-      theme: _theme(),
+      theme: mawidiTheme(),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
         child: child!,
@@ -24,72 +24,6 @@ class ClinicApp extends StatelessWidget {
       home: const _AuthGate(),
     );
   }
-}
-
-// Colors and fonts taken from the prototype's clinic screens.
-const _teal = Color(0xFF115E59);
-const _ink = Color(0xFF14252E);
-const _paper = Color(0xFFF8FAFC);
-const _line = Color(0xFFD5E1E4);
-
-ThemeData _theme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: _teal,
-    primary: _teal,
-    onPrimary: Colors.white,
-    surface: _paper,
-    onSurface: _ink,
-    outline: _line,
-  );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true);
-  return base.copyWith(
-    scaffoldBackgroundColor: _paper,
-    textTheme: base.textTheme.apply(
-      fontFamily: GoogleFonts.cairo().fontFamily,
-    ),
-    cardTheme: CardThemeData(
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        // Keep the same teal when pressed, focused or disabled.
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: _teal,
-        disabledForegroundColor: Colors.white,
-        overlayColor: Colors.transparent,
-        minimumSize: const Size(0, 46),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: _line),
-      ),
-    ),
-    // Side rail (wide screens) and bottom bar (phones): the selected tab
-    // keeps its teal look, and pressing does not change the background.
-    navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: Colors.white,
-      indicatorColor: const Color(0xFFD9F5F1),
-      selectedIconTheme: const IconThemeData(color: _teal),
-      selectedLabelTextStyle: const TextStyle(
-        color: _teal,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white,
-      indicatorColor: const Color(0xFFD9F5F1),
-      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      iconTheme: const WidgetStatePropertyAll(IconThemeData(color: _teal)),
-    ),
-  );
 }
 
 /// Admins (accounts with a document in "admins") get the admin area.
@@ -173,4 +107,3 @@ class _AuthGate extends StatelessWidget {
     );
   }
 }
-
