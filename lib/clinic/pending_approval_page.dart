@@ -1,5 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import 'clinic_session.dart';
 
 /// Shown to a signed-in clinic that an admin has not approved yet.
 class PendingApprovalPage extends StatelessWidget {
@@ -35,7 +36,7 @@ class PendingApprovalPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 FilledButton(
-                  onPressed: () => FirebaseAuth.instance.signOut(),
+                  onPressed: signOutClinic,
                   child: const Text('تسجيل خروج'),
                 ),
               ],

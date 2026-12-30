@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../shared/app_theme.dart';
+import '../shared/offline_banner.dart';
 import 'pages/account_page.dart';
 import 'pages/clinics_page.dart';
 import 'pages/connecting_page.dart';
@@ -78,6 +79,7 @@ class _PatientShellState extends State<PatientShell> {
                 uid: user.uid,
                 onRebook: () => _open(1),
               ),
+              const OfflineBanner(),
               _bar(),
             ],
           ),

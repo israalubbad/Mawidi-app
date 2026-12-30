@@ -1,6 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../clinic/clinic_session.dart';
 import '../shared/app_shell.dart';
 import 'admin_clinics.dart';
 import 'admin_departments.dart';
@@ -26,7 +26,7 @@ class AdminShell extends StatelessWidget {
         AdminDepartments(),
         AdminSettings(),
       ],
-      onSignOut: () => FirebaseAuth.instance.signOut(),
+      onSignOut: signOutClinic,
     );
   }
 }

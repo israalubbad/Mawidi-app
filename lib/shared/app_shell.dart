@@ -18,11 +18,15 @@ class AppShell extends StatefulWidget {
     required this.destinations,
     required this.pages,
     required this.onSignOut,
+    this.banner,
   });
 
   final List<ShellDestination> destinations;
   final List<Widget> pages;
   final VoidCallback onSignOut;
+
+  /// Optional bar above every page, like the offline message.
+  final Widget? banner;
 
   /// Width from which the side rail replaces the bottom bar.
   static const wideBreakpoint = 900.0;
@@ -40,7 +44,12 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     // IndexedStack keeps each page's state when switching tabs.
-    final body = IndexedStack(index: _index, children: widget.pages);
+    final body = Column(
+      children: [
+        ?widget.banner,
+        Expanded(child: IndexedStack(index: _index, children: widget.pages)),
+      ],
+    );
 
     if (wide) {
       return Scaffold(

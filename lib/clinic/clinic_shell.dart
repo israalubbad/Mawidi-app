@@ -1,7 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../shared/app_shell.dart';
+import '../shared/offline_banner.dart';
+import 'clinic_session.dart';
 import 'pages/bookings_page.dart';
 import 'pages/doctors_page.dart';
 import 'pages/home_page.dart';
@@ -26,7 +27,8 @@ class ClinicShell extends StatelessWidget {
         BookingsPage(),
         ClinicSettings(),
       ],
-      onSignOut: () => FirebaseAuth.instance.signOut(),
+      banner: const OfflineBanner(),
+      onSignOut: signOutClinic,
     );
   }
 }

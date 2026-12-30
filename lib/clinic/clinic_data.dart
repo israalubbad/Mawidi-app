@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../shared/connection.dart';
 import 'patient_notice.dart';
 
 typedef DocSnapshots = QuerySnapshot<Map<String, dynamic>>;
@@ -25,6 +26,7 @@ Stream<DocSnapshots> clinicDoctors(String uid) {
 /// Cancels a booking and frees its slot in one batch.
 /// The busy doc id is "doctorId_startMillis", as the app writes it when booking.
 Future<void> cancelBooking(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
+  await requireServer(doc.reference);
   final data = doc.data();
   final start = (data['start'] as Timestamp).toDate();
   final db = FirebaseFirestore.instance;

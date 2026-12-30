@@ -105,7 +105,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
       messenger.showSnackBar(const SnackBar(content: Text('تم إلغاء الموعد')));
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('تعذّر إلغاء الموعد. حاول مرة أخرى')),
+        const SnackBar(content: Text('تعذّر إلغاء الموعد. تأكد من الإنترنت وحاول مرة أخرى')),
       );
     }
   }

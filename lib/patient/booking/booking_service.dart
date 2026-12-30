@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../shared/connection.dart';
 import 'seen_cancellations.dart';
 
 /// Reads and writes patient bookings. Each booking is saved together with its
@@ -57,6 +58,7 @@ class BookingService {
   }) async {
     final auth = FirebaseAuth.instance;
     final user = auth.currentUser ?? (await auth.signInAnonymously()).user!;
+    await requireServer(_db.collection('doctors').doc(doctorId));
     final booking = _db.collection('bookings').doc();
     final time = Timestamp.fromDate(start);
     final minutes = doctor['slotMinutes'] as int;
@@ -91,6 +93,7 @@ class BookingService {
   /// Cancels a booking and frees its slot for others. The patient did this, so it
   /// is marked as seen first and no "cancelled" notice appears for it.
   static Future<void> cancel(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
+    await requireServer(doc.reference);
     final data = doc.data();
     final batch = _db.batch()
       ..update(doc.reference, {'status': 'cancelled'})

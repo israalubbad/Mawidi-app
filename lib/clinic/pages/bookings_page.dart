@@ -161,6 +161,13 @@ class _BookingsPageState extends State<BookingsPage> {
       ),
     );
     if (ok != true) return;
-    await cancelBooking(doc);
+    try {
+      await cancelBooking(doc);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ما انلغى الحجز. تأكدي من الإنترنت وجربي مرة ثانية')),
+      );
+    }
   }
 }
