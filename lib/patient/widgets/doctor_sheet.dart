@@ -7,6 +7,28 @@ import 'clinic_hours.dart';
 import 'photo_avatar.dart';
 import 'soft_ui.dart';
 
+/// Opens the doctor's details over the current page.
+void showDoctorSheet(
+  BuildContext context, {
+  required String doctorId,
+  required Map<String, dynamic> data,
+  required Map<String, dynamic> clinic,
+  required String department,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => DoctorSheet(
+      doctorId: doctorId,
+      data: data,
+      clinic: clinic,
+      department: department,
+    ),
+  );
+}
+
 /// Doctor details in a bottom sheet: photo, department, price, about, and hours.
 class DoctorSheet extends StatelessWidget {
   const DoctorSheet({

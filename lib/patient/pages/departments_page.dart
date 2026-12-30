@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/clinic_search.dart';
 import '../widgets/department_grid.dart';
+import '../widgets/doctor_search.dart';
 import '../widgets/patient_bar.dart';
 
-/// Opens the clinics that have a doctor in one department.
+/// Opens the doctors of one department.
 void openDepartment(BuildContext context, String id, String name) {
   Navigator.push(
     context,
     MaterialPageRoute(
-      builder: (_) => _Page(title: name, child: ClinicSearch(departmentId: id)),
+      builder: (_) => _Page(title: name, child: DoctorSearch(departmentId: id, detailed: true)),
     ),
   );
 }

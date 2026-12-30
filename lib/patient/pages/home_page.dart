@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../widgets/clinic_search.dart';
 import '../widgets/department_grid.dart';
+import '../widgets/doctor_search.dart';
 import '../widgets/next_booking.dart';
 import '../widgets/patient_bar.dart';
 import '../widgets/soft_ui.dart';
 import 'departments_page.dart';
 
 /// Patient home: a search box, the next appointment, the first departments,
-/// and the available clinics. While the patient types, only results show.
+/// and the available doctors. While the patient types, only results show.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.uid, required this.onOpenTab});
 
@@ -52,12 +53,17 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 16),
               ],
               SectionTitle(
-                searching ? 'نتائج البحث' : 'العيادات المتاحة',
+                'الأطباء المتاحون',
                 action: searching ? null : 'المزيد',
                 onAction: () => widget.onOpenTab(1),
               ),
               const SizedBox(height: 4),
-              ClinicSearch(query: _query),
+              DoctorSearch(query: _query, limit: searching ? null : 5),
+              if (searching) ...[
+                const SectionTitle('العيادات'),
+                const SizedBox(height: 4),
+                ClinicSearch(query: _query),
+              ],
             ],
           ),
         ),
