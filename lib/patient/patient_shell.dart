@@ -8,6 +8,7 @@ import 'pages/connecting_page.dart';
 import 'pages/home_page.dart';
 import 'pages/my_bookings_page.dart';
 import 'widgets/app_icon.dart';
+import 'widgets/cancelled_notice.dart';
 
 /// Bottom navigation for the patient app: home, clinics, appointments, account.
 /// The tabs rebuild when the account changes, so no page keeps old data.
@@ -19,6 +20,7 @@ class PatientShell extends StatefulWidget {
 }
 
 class _PatientShellState extends State<PatientShell> {
+  int _index = 0;
   static const _tabs = [
     (AppIcons.home, 'الرئيسية'),
     (AppIcons.doctor, 'العيادات'),
@@ -27,7 +29,6 @@ class _PatientShellState extends State<PatientShell> {
   ];
 
   final _users = FirebaseAuth.instance.userChanges();
-  int _index = 0;
 
   void _open(int index) => setState(() => _index = index);
 
@@ -49,7 +50,18 @@ class _PatientShellState extends State<PatientShell> {
               AccountPage(user: user, onOpenBookings: () => _open(2)),
             ],
           ),
-          bottomNavigationBar: _bar(),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Above the tabs, so a cancellation is seen from any of them.
+              CancelledNotice(
+                key: ValueKey(user.uid),
+                uid: user.uid,
+                onRebook: () => _open(1),
+              ),
+              _bar(),
+            ],
+          ),
         );
       },
     );

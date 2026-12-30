@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'seen_cancellations.dart';
+
 /// Reads and writes patient bookings. Each booking is saved together with its
 /// "busy" slot, so the same time can't be booked twice.
 class BookingService {
@@ -86,12 +88,19 @@ class BookingService {
     return code;
   }
 
-  /// Cancels a booking and frees its slot for others.
-  static Future<void> cancel(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+  /// Cancels a booking and frees its slot for others. The patient did this, so it
+  /// is marked as seen first and no "cancelled" notice appears for it.
+  static Future<void> cancel(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
     final data = doc.data();
     final batch = _db.batch()
       ..update(doc.reference, {'status': 'cancelled'})
       ..delete(_busyRef(data['doctorId'] as String, startOf(data)));
-    return batch.commit();
+    await SeenCancellations.add(doc.id);
+    try {
+      await batch.commit();
+    } catch (_) {
+      await SeenCancellations.remove(doc.id);
+      rethrow;
+    }
   }
 }
