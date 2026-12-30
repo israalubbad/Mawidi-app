@@ -4,6 +4,7 @@ import 'app_icon.dart';
 import 'patient_header.dart';
 
 /// Top bar for patient pages: optional back button, title, and subtitle.
+/// The optional [action] sits beside the title, like the area button.
 /// The optional [bottom] sits under the title, like a search box.
 class PatientTopBar extends StatelessWidget {
   const PatientTopBar({
@@ -11,12 +12,14 @@ class PatientTopBar extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.onBack,
+    this.action,
     this.bottom,
   });
 
   final String title;
   final String? subtitle;
   final VoidCallback? onBack;
+  final Widget? action;
   final Widget? bottom;
 
   @override
@@ -62,6 +65,7 @@ class PatientTopBar extends StatelessWidget {
                   ],
                 ),
               ),
+              if (action != null) ...[const SizedBox(width: 12), action!],
             ],
           ),
           if (bottom != null) ...[const SizedBox(height: 16), bottom!],

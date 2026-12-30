@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/arabic_text.dart';
+import '../area/patient_area.dart';
 import 'app_icon.dart';
 import 'catalog.dart';
 import 'doctor_card.dart';
@@ -29,7 +30,11 @@ class DoctorSearch extends StatelessWidget {
   Widget _list(Catalog catalog) {
     final ids = matchingDoctors(catalog, query: query, departmentId: departmentId);
     if (ids.isEmpty) {
-      return const EmptyState(icon: AppIcons.doctor, text: 'لا يوجد أطباء مطابقون');
+      final area = PatientArea.current.value;
+      return EmptyState(
+        icon: AppIcons.doctor,
+        text: area == null ? 'لا يوجد أطباء مطابقون' : 'لا يوجد أطباء مطابقون في $area',
+      );
     }
     return Column(
       children: [

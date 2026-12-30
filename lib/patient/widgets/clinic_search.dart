@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/arabic_text.dart';
+import '../area/patient_area.dart';
 import 'app_icon.dart';
 import 'catalog.dart';
 import 'clinic_card.dart';
@@ -37,7 +38,11 @@ class ClinicSearch extends StatelessWidget {
       );
     }
     if (cards.isEmpty) {
-      return const EmptyState(icon: AppIcons.search, text: 'لا توجد عيادات مطابقة');
+      final area = PatientArea.current.value;
+      return EmptyState(
+        icon: AppIcons.search,
+        text: area == null ? 'لا توجد عيادات مطابقة' : 'لا توجد عيادات مطابقة في $area',
+      );
     }
     return Column(children: cards);
   }

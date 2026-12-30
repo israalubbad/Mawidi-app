@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../../shared/areas.dart';
 import '../widgets/doctor_photo_picker.dart';
 import 'doctor_hours.dart';
 
@@ -17,10 +18,10 @@ class ClinicProfileForm extends StatefulWidget {
 
 class _ClinicProfileFormState extends State<ClinicProfileForm> {
   final _name = TextEditingController();
-  final _area = TextEditingController();
   final _address = TextEditingController();
   final _phone = TextEditingController();
   String _kind = 'group';
+  String? _area;
   String _photo = '';
   Map<String, String> _hours = {};
   bool _loading = true;
@@ -36,7 +37,6 @@ class _ClinicProfileFormState extends State<ClinicProfileForm> {
   @override
   void dispose() {
     _name.dispose();
-    _area.dispose();
     _address.dispose();
     _phone.dispose();
     super.dispose();
@@ -47,7 +47,8 @@ class _ClinicProfileFormState extends State<ClinicProfileForm> {
         await FirebaseFirestore.instance.collection('clinics').doc(widget.uid).get();
     final d = snap.data() ?? {};
     _name.text = d['name'] as String? ?? '';
-    _area.text = d['area'] as String? ?? '';
+    // An area typed before the list existed must be chosen again.
+    if (kAreas.contains(d['area'])) _area = d['area'] as String;
     _address.text = d['address'] as String? ?? '';
     _phone.text = d['phone'] as String? ?? '';
     _kind = d['kind'] as String? ?? 'group';
@@ -61,11 +62,10 @@ class _ClinicProfileFormState extends State<ClinicProfileForm> {
   /// Checks the form, then saves. Status is not touched, so admins still control it.
   Future<void> _save() async {
     final name = _name.text.trim();
-    final area = _area.text.trim();
     final address = _address.text.trim();
     final phone = _phone.text.trim();
     if (name.isEmpty) return _fail('اكتبي اسم العيادة');
-    if (area.isEmpty) return _fail('اكتبي المنطقة');
+    if (_area == null) return _fail('اختاري المنطقة');
     if (address.isEmpty) return _fail('اكتبي العنوان');
     if (!RegExp(r'^05[0-9]{8}$').hasMatch(phone)) {
       return _fail('الهاتف لازم يبدأ بـ 05 ويكون 10 أرقام');
@@ -81,7 +81,7 @@ class _ClinicProfileFormState extends State<ClinicProfileForm> {
       await FirebaseFirestore.instance.collection('clinics').doc(widget.uid).set({
         'kind': _kind,
         'name': name,
-        'area': area,
+        'area': _area,
         'address': address,
         'phone': phone,
         'photo': _photo,
@@ -150,25 +150,30 @@ class _ClinicProfileFormState extends State<ClinicProfileForm> {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _area,
+              child: DropdownButtonFormField<String>(
+                initialValue: _area,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'المنطقة'),
+                items: [
+                  for (final area in kAreas) DropdownMenuItem(value: area, child: Text(area)),
+                ],
+                onChanged: (v) => setState(() => _area = v),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'رقم الهاتف'),
+                controller: _address,
+                decoration: const InputDecoration(labelText: 'العنوان بالتفصيل'),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         TextField(
-          controller: _address,
-          decoration: const InputDecoration(labelText: 'العنوان'),
+          controller: _phone,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: 'رقم الهاتف'),
         ),
         const SizedBox(height: 24),
         Text('ساعات فتح العيادة', style: theme.textTheme.titleSmall),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../area/area_button.dart';
 import '../widgets/department_grid.dart';
 import '../widgets/doctor_search.dart';
 import '../widgets/patient_bar.dart';
@@ -9,7 +10,11 @@ void openDepartment(BuildContext context, String id, String name) {
   Navigator.push(
     context,
     MaterialPageRoute(
-      builder: (_) => _Page(title: name, child: DoctorSearch(departmentId: id, detailed: true)),
+      builder: (_) => _Page(
+        title: name,
+        action: const AreaButton(),
+        child: DoctorSearch(departmentId: id, detailed: true),
+      ),
     ),
   );
 }
@@ -26,9 +31,10 @@ class DepartmentsPage extends StatelessWidget {
 
 /// A scrolling page with the teal bar and a back button.
 class _Page extends StatelessWidget {
-  const _Page({required this.title, required this.child});
+  const _Page({required this.title, this.action, required this.child});
 
   final String title;
+  final Widget? action;
   final Widget child;
 
   @override
@@ -37,7 +43,7 @@ class _Page extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PatientTopBar(title: title, onBack: () => Navigator.pop(context)),
+          PatientTopBar(title: title, onBack: () => Navigator.pop(context), action: action),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../area/area_button.dart';
 import '../widgets/clinic_search.dart';
 import '../widgets/doctor_search.dart';
 import '../widgets/mode_switch.dart';
@@ -24,6 +25,7 @@ class _ClinicsPageState extends State<ClinicsPage> {
       children: [
         PatientTopBar(
           title: 'العيادات والأطباء',
+          action: const AreaButton(),
           bottom: PatientSearchField(onChanged: (v) => setState(() => _query = v)),
         ),
         Expanded(

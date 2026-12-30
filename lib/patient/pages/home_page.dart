@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../area/area_button.dart';
 import '../widgets/clinic_search.dart';
 import '../widgets/department_grid.dart';
 import '../widgets/doctor_search.dart';
@@ -32,6 +33,7 @@ class _HomePageState extends State<HomePage> {
         PatientTopBar(
           title: 'موعدي',
           subtitle: 'احجز موعدك الطبي بثقة وفي دقائق',
+          action: const AreaButton(),
           bottom: PatientSearchField(onChanged: (v) => setState(() => _query = v)),
         ),
         Expanded(

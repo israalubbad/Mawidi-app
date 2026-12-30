@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../area/patient_area.dart';
 import 'app_icon.dart';
 import 'soft_ui.dart';
 
@@ -15,10 +16,21 @@ class Catalog {
   final Map<String, Data> doctors;
   final Map<String, String> departments;
 
+  /// The same catalog with only the clinics in [area], or all of them when null.
+  /// Doctors of the other clinics are then left out of every list too.
+  Catalog inArea(String? area) => Catalog(
+        clinics: {
+          for (final MapEntry(key: id, value: clinic) in clinics.entries)
+            if (area == null || clinic['area'] == area) id: clinic,
+        },
+        doctors: doctors,
+        departments: departments,
+      );
+
   String departmentOf(Data doctor) => departments[doctor['departmentId']] ?? '';
 }
 
-/// Loads the catalog live and shows loading and error states.
+/// Loads the catalog live for the patient's area, and shows loading and error states.
 class CatalogBuilder extends StatefulWidget {
   const CatalogBuilder({super.key, required this.builder});
 
@@ -54,14 +66,16 @@ class _CatalogBuilderState extends State<CatalogBuilder> {
             if (all.any((s) => !s.hasData)) {
               return const Center(child: CircularProgressIndicator());
             }
-            return widget.builder(
-              Catalog(
-                clinics: {for (final d in clinics.data!.docs) d.id: d.data()},
-                doctors: {for (final d in doctors.data!.docs) d.id: d.data()},
-                departments: {
-                  for (final d in departments.data!.docs) d.id: d.data()['name'] as String? ?? '',
-                },
-              ),
+            final catalog = Catalog(
+              clinics: {for (final d in clinics.data!.docs) d.id: d.data()},
+              doctors: {for (final d in doctors.data!.docs) d.id: d.data()},
+              departments: {
+                for (final d in departments.data!.docs) d.id: d.data()['name'] as String? ?? '',
+              },
+            );
+            return ValueListenableBuilder(
+              valueListenable: PatientArea.current,
+              builder: (context, area, _) => widget.builder(catalog.inArea(area)),
             );
           },
         ),

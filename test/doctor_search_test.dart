@@ -35,6 +35,12 @@ void main() {
     expect(matchingDoctors(catalog, query: 'سارة', departmentId: 'teeth'), isEmpty);
   });
 
+  test('choosing an area keeps only its clinics and their doctors', () {
+    expect(matchingDoctors(catalog.inArea('غزة')), ['a', 'b']);
+    expect(matchingDoctors(catalog.inArea('رفح')), isEmpty);
+    expect(catalog.inArea(null).clinics, catalog.clinics);
+  });
+
   test('a doctor may leave the fee unset', () {
     expect(feeText(50), '50 شيكل');
     expect(feeText(0), 'غير محدد');
