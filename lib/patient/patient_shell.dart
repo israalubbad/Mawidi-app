@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -7,6 +9,7 @@ import 'pages/clinics_page.dart';
 import 'pages/connecting_page.dart';
 import 'pages/home_page.dart';
 import 'pages/my_bookings_page.dart';
+import 'push/push_messages.dart';
 import 'widgets/app_icon.dart';
 import 'widgets/cancelled_notice.dart';
 
@@ -20,7 +23,6 @@ class PatientShell extends StatefulWidget {
 }
 
 class _PatientShellState extends State<PatientShell> {
-  int _index = 0;
   static const _tabs = [
     (AppIcons.home, 'الرئيسية'),
     (AppIcons.doctor, 'العيادات'),
@@ -29,6 +31,23 @@ class _PatientShellState extends State<PatientShell> {
   ];
 
   final _users = FirebaseAuth.instance.userChanges();
+  late final StreamSubscription<User?> _pushSync;
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Another account on this phone needs the token saved under its own id.
+    _pushSync = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) PushMessages.refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _pushSync.cancel();
+    super.dispose();
+  }
 
   void _open(int index) => setState(() => _index = index);
 

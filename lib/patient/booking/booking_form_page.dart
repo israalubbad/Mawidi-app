@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/arabic_text.dart';
+import '../push/push_messages.dart';
 import '../widgets/icon_input.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/patient_bar.dart';
@@ -86,6 +89,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
         name: name,
         phone: phone,
       );
+      unawaited(PushMessages.enable());
       if (!mounted) return;
       Navigator.pushReplacement<void, bool>(
         context,

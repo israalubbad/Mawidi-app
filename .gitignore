@@ -60,3 +60,6 @@ firebase.json
 
 # Local settings: never commit real values
 .env
+
+# Notification function, deployed to Vercel from this computer
+/server/

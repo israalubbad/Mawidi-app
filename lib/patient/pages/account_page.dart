@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../push/push_messages.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/patient_bar.dart';
 import '../widgets/soft_ui.dart';
@@ -96,7 +97,9 @@ class AccountPage extends StatelessWidget {
       ),
     );
     // The app then opens a new guest account by itself.
-    if (ok == true) await FirebaseAuth.instance.signOut();
+    if (ok != true) return;
+    await PushMessages.forget();
+    await FirebaseAuth.instance.signOut();
   }
 }
 

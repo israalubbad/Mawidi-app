@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'patient_notice.dart';
 
 typedef DocSnapshots = QuerySnapshot<Map<String, dynamic>>;
 
@@ -30,4 +34,5 @@ Future<void> cancelBooking(QueryDocumentSnapshot<Map<String, dynamic>> doc) asyn
     db.collection('busy').doc('${data['doctorId']}_${start.millisecondsSinceEpoch}'),
   );
   await batch.commit();
+  unawaited(notifyPatient(doc.id));
 }
