@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../shared/fee.dart';
+
 /// A clean row for one doctor: photo, name, department, fee and slot, and actions.
 class DoctorCard extends StatelessWidget {
   const DoctorCard({
@@ -55,7 +57,7 @@ class DoctorCard extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      _Pill(text: 'السعر $price'),
+                      _Pill(text: 'السعر ${feeText(price)}'),
                       _Pill(text: 'كل $slotMinutes دقيقة'),
                     ],
                   ),

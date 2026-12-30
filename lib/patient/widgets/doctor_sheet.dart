@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/fee.dart';
 import '../booking/booking_page.dart';
 import '../booking/slot_math.dart';
 import 'app_icon.dart';
@@ -84,7 +85,7 @@ class DoctorSheet extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _Fact('${data['price']} شيكل', 'سعر الكشف'),
+              _Fact(feeText(data['price']), 'سعر الكشف'),
               const SizedBox(width: 12),
               _Fact('${data['slotMinutes']} دقيقة', 'مدة الموعد'),
             ],

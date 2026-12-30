@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/arabic_text.dart';
+import '../../shared/fee.dart';
 import '../push/push_messages.dart';
 import '../widgets/icon_input.dart';
 import '../widgets/app_icon.dart';
@@ -145,7 +146,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                           ],
                         ),
                       ),
-                      Pill('${widget.doctor['price']} شيكل'),
+                      Pill('السعر ${feeText(widget.doctor['price'])}'),
                     ],
                   ),
                 ),

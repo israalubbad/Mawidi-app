@@ -4,6 +4,7 @@ import 'package:mawidi/patient/widgets/catalog.dart';
 import 'package:mawidi/patient/widgets/doctor_card.dart';
 import 'package:mawidi/patient/widgets/doctor_details_card.dart';
 import 'package:mawidi/patient/widgets/doctor_search.dart';
+import 'package:mawidi/shared/fee.dart';
 
 const _clinic = {'name': 'عيادة الاختبار', 'area': 'غزة', 'address': 'الرمال'};
 const _doctor = {
@@ -32,6 +33,12 @@ void main() {
     expect(matchingDoctors(catalog, query: 'القلب'), ['b']);
     expect(matchingDoctors(catalog, departmentId: 'teeth'), ['a']);
     expect(matchingDoctors(catalog, query: 'سارة', departmentId: 'teeth'), isEmpty);
+  });
+
+  test('a doctor may leave the fee unset', () {
+    expect(feeText(50), '50 شيكل');
+    expect(feeText(0), 'غير محدد');
+    expect(feeText(null), 'غير محدد');
   });
 
   testWidgets('both cards fit a small phone', (tester) async {

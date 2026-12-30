@@ -49,7 +49,8 @@ class _DoctorDialog extends StatefulWidget {
 class _DoctorDialogState extends State<_DoctorDialog> {
   late final _name = TextEditingController(text: widget.existing?['name'] as String?);
   late final _about = TextEditingController(text: widget.existing?['about'] as String?);
-  late final _price = TextEditingController(text: '${widget.existing?['price'] ?? 0}');
+  late final int _savedPrice = widget.existing?['price'] as int? ?? 0;
+  late final _price = TextEditingController(text: _savedPrice == 0 ? '' : '$_savedPrice');
   late final _slot = TextEditingController(text: '${widget.existing?['slotMinutes'] ?? 30}');
   late String? _departmentId = widget.existing?['departmentId'] as String?;
   late String _photo = widget.existing?['photo'] as String? ?? '';
@@ -69,7 +70,8 @@ class _DoctorDialogState extends State<_DoctorDialog> {
   }
 
   void _save() {
-    final price = int.tryParse(_price.text.trim());
+    // The fee is optional: an empty field is saved as 0.
+    final price = _price.text.trim().isEmpty ? 0 : int.tryParse(_price.text.trim());
     final slot = int.tryParse(_slot.text.trim());
     final name = _name.text.trim();
     if (name.isEmpty) return _fail('اكتبي اسم الطبيب');
@@ -150,17 +152,9 @@ class _DoctorDialogState extends State<_DoctorDialog> {
                 onChanged: (v) => setState(() => _departmentId = v),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _field(_price, 'السعر', type: TextInputType.number),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _field(_slot, 'مدة الموعد (دقيقة)', type: TextInputType.number),
-                  ),
-                ],
-              ),
+              _field(_price, 'سعر الكشف بالشيكل (اختياري)', type: TextInputType.number),
+              const SizedBox(height: 12),
+              _field(_slot, 'مدة الموعد (دقيقة)', type: TextInputType.number),
               const SizedBox(height: 12),
               _field(_about, 'نبذة للمريض: الخبرة والشهادات (اختياري)', lines: 3, max: 1000),
               const SizedBox(height: 16),

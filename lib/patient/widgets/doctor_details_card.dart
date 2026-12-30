@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/fee.dart';
 import '../booking/booking_page.dart';
 import '../booking/slot_math.dart';
 import 'app_icon.dart';
@@ -83,7 +84,7 @@ class DoctorDetailsCard extends StatelessWidget {
             children: [
               const Text('سعر الكشف', style: TextStyle(color: kMuted, fontSize: 13)),
               Text(
-                '${data['price']} شيكل',
+                feeText(data['price']),
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
             ],
